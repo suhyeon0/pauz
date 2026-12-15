@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pauz · Component Preview</title>
+<style>
+:root{--primary-50:#f0e9ff;--primary-600:#6523e8;--primary-700:#4c1cb5;--gray-50:#f7f7f8;--gray-200:#ceced0;--gray-400:#8e8e91;--gray-700:#2a292e;--gray-800:#212024;--gray-900:#171719;--white-1000:#fffffff5;--white-800:#ffffffb8;--white-300:#ffffff2e}
+*{box-sizing:border-box}body{margin:0;background:var(--gray-900);color:var(--gray-50);font-family:'Spoqa Han Sans Neo',sans-serif;font-size:16px;line-height:1.5}main{max-width:960px;margin:auto;padding:24px 20px}h1{font-size:28px;line-height:39px}h2{font-size:24px;line-height:34px}h3{font-size:18px;line-height:25px}section{margin-top:32px;border-top:1px solid var(--gray-700);padding-top:24px}p,figcaption{color:var(--gray-200)}.cases{display:flex;flex-wrap:wrap;gap:24px}figure{margin:0;display:grid;gap:12px;justify-items:start}figcaption{font-size:12px;line-height:16px}.button{height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:0;border-radius:8px;background:var(--primary-600);color:var(--primary-50);font:500 16px/24px 'Spoqa Han Sans Neo',sans-serif;cursor:pointer}.button.white{background:var(--white-1000);color:var(--gray-800)}.button:active,.button.pressed{background:var(--primary-700);transform:scale(.98)}.button.white:active,.button.white.pressed{background:var(--white-800)}.button:disabled{background:var(--gray-700);color:var(--gray-400);cursor:default;transform:none}.button.white:disabled{background:var(--white-300);color:var(--gray-50)}.button:focus-visible{outline:2px solid var(--primary-50);outline-offset:4px}.icon-only{width:52px;padding:0}.icon{width:24px;height:24px;background:currentColor;mask:url('../resource/icons/arrow-right.svg') center/contain no-repeat}.cta{width:360px;max-width:100%;padding:12px 20px 24px}.cta .button{width:100%}a{color:var(--primary-50)}
+</style>
+<main>
+<h1>Component Preview</h1>
+<p>확정된 문서 명세로 구현한 UI입니다. Button은 누르는 동안 pressed 상태로 전환되며, Tab으로 이동하고 Enter·Space로 누를 수 있습니다.</p>
+<p>글꼴은 로컬에 설치된 Spoqa Han Sans Neo를 사용하며, 없으면 시스템 sans-serif로 표시됩니다. Preview의 배치와 포커스 표시는 확인을 위한 구성입니다.</p>
+<section id="button"><h2>Button</h2><p><a href="../components/button.md">명세 보기</a></p><div id="cases"></div><h3>아이콘 조합</h3><div class="cases" id="icons"></div><h3>CTA · Long</h3><div class="cta"><button class="button">확인하기</button></div><p>CTA Variant2는 문구 스타일과 전체 높이 확인 후 추가합니다.</p></section>
+<section id="text-field"><h2>Text Field</h2><p>Preview 대기 · 크기, 상태, 토큰이 미정입니다.</p><a href="../components/text-field.md">명세 보기</a></section>
+<section id="header"><h2>Header</h2><p>Preview 대기 · 상세 속성과 배치, 토큰 확인이 필요합니다.</p><a href="../components/header.md">명세 보기</a></section>
+<section id="gnb"><h2>GNB</h2><p>Preview 대기 · 메뉴 구성, 플랫폼별 규격과 상태 토큰 확인이 필요합니다.</p><a href="../components/gnb.md">명세 보기</a></section>
+</main>
+<script>
+const icon=()=>{const el=document.createElement('span');el.className='icon';el.setAttribute('aria-hidden','true');return el};
+function button(type,state,only,left=false,right=false){const el=document.createElement('button');el.className=`button ${type} ${state} ${only?'icon-only':''}`;el.disabled=state==='disabled';if(only){el.setAttribute('aria-label','다음');el.append(icon())}else{if(left)el.append(icon());el.append('확인하기');if(right)el.append(icon())}return el}
+for(const type of ['primary','white']){const heading=document.createElement('h3');heading.textContent=type;const group=document.createElement('div');group.className='cases';for(const only of [false,true])for(const state of ['default','pressed','disabled']){const figure=document.createElement('figure');const caption=document.createElement('figcaption');caption.textContent=`${only?'icon-only':'text'} · ${state}`;figure.append(button(type,state,only),caption);group.append(figure)}document.querySelector('#cases').append(heading,group)}
+for(const [left,right] of [[false,false],[true,false],[false,true],[true,true]])document.querySelector('#icons').append(button('primary','default',false,left,right));
+</script>
+</html>

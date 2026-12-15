@@ -31,11 +31,11 @@ last_updated: "2026-12-15"
 
 ### 색상
 
-출처: [Figma 선택 영역](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=818-2465). 선택 영역에서 조회된 이름과 값을 그대로 기록했습니다. `var(...)` 형식은 CSS 변수 참조입니다.
+출처: [Figma 선택 영역](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk/%EC%B9%982%EC%B9%B4%EC%99%80?node-id=1-6). 선택 영역에서 조회된 이름과 값을 그대로 기록했습니다. `var(...)` 형식은 CSS 변수 참조입니다.
 
 #### 현재 Figma 컬렉션 확인
 
-출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=1-6), 2026-12-15 Figma 앱의 Variables 및 Text styles에서 확인.
+출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk/%EC%B9%982%EC%B9%B4%EC%99%80?node-id=1-6), 2026-12-15 Figma 앱의 Variables 및 Text styles에서 확인.
 
 - `Color` 컬렉션: 73개 변수. `common` 2개, `gray`, `primary`, `red`, `green`, `black-alpha`, `primary-alpha` 각 10개, `white-alpha` 11개입니다.
 - 현재 컬렉션의 common·gray·primary·red·green 값은 아래 Atomic 표와 일치합니다. 예: `primary/500` = `#7933fb`, `gray/500` = `#6c6b6f`.
@@ -209,7 +209,7 @@ last_updated: "2026-12-15"
 
 ### 타이포그래피
 
-출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=1-6)의 Text styles 및 `Typography` 변수 컬렉션. 단위는 크기·행간·자간 모두 px입니다.
+출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk/%EC%B9%982%EC%B9%B4%EC%99%80?node-id=1-6)의 Text styles 및 `Typography` 변수 컬렉션. 단위는 크기·행간·자간 모두 px입니다.
 
 `Typography` 컬렉션의 변수 45개를 기록했습니다: font-size 11개, font-weight 3개, line-height 16개, letter-spacing 14개, font-family 1개.
 
@@ -283,7 +283,7 @@ Figma에 등록된 이름을 그대로 기록했습니다. `Body/body1_m`과 `Bo
 
 ### 간격과 형태
 
-출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=1-6)의 Variables, 2026-12-15 확인. 아래 이름은 각 컬렉션 안의 원본 변수명이며, 숫자 값의 단위는 px입니다. 참조 변수는 원본 경로와 해석된 값을 함께 기록했습니다.
+출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk/%EC%B9%982%EC%B9%B4%EC%99%80?node-id=1-6)의 Variables, 2026-12-15 확인. 아래 이름은 각 컬렉션 안의 원본 변수명이며, 숫자 값의 단위는 px입니다. 참조 변수는 원본 경로와 해석된 값을 함께 기록했습니다.
 
 #### Radius (11개)
 
@@ -335,19 +335,7 @@ Figma에 등록된 이름을 그대로 기록했습니다. `Body/body1_m`과 `Bo
 
 ## 컴포넌트
 
-### 버튼
-
-- 용도:
-- 유형:
-- 상태: 기본, 포커스, 비활성, 로딩
-- 배치 및 라벨 규칙:
-- 피해야 할 사용:
-
-### 입력 필드
-
-- 구성: 라벨, 입력 영역, 도움말, 오류 메시지
-- 상태:
-- 검증 및 오류 표시 규칙:
+[컴포넌트 상위 페이지](components/README.md)에서 목록과 상세 문서를 확인합니다.
 
 ## 레이아웃과 반응형 규칙
 

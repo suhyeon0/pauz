@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>꺼 — ASCII</title>
+    <style>
+        :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #03090c; }
+        canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+        #field { pointer-events: none; }
+        #message { touch-action: none; cursor: grab; }
+        #message.is-wiping { cursor: grabbing; }
+        #message:focus-visible { outline: 2px solid #69b97c; outline-offset: -4px; }
+        .wipe-hint {
+            position: fixed; left: 20px; right: 20px; bottom: 40px;
+            margin: 0; color: #a6bdb1; text-align: center;
+            font: 13px/1.6 system-ui, sans-serif; pointer-events: none;
+            transition: opacity 200ms var(--ease-out);
+        }
+        .wipe-hint.is-hidden { opacity: 0; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .nav-bar {
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+            background: rgb(0 0 0 / 72%);
+            color: #fff;
+            font: 14px/1.4 system-ui, sans-serif;
+        }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .nav-button {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 1px solid rgb(255 255 255 / 24%);
+            border-radius: 999px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 160ms ease;
+        }
+        .close { font-size: 24px; line-height: 1; }
+        .nav-button:focus-visible { outline: 3px solid #5487ff; outline-offset: 4px; }
+        .nav-button:disabled { opacity: 0.5; cursor: default; }
+        @media (hover: hover) and (pointer: fine) {
+            .nav-button:hover:not(:disabled) { background: rgb(255 255 255 / 12%); }
+        }
+        .completion {
+            position: fixed;
+            left: 20px;
+            right: 20px;
+            bottom: max(32px, env(safe-area-inset-bottom));
+            text-align: center;
+            color: #fff;
+            font: 16px/1.6 system-ui, sans-serif;
+            text-shadow: 0 1px 8px #000;
+            opacity: 0;
+            transform: translateY(80px);
+            transition: opacity 1.5s var(--ease-out), transform 1.5s var(--ease-out);
+        }
+        .completion.is-visible { opacity: 1; transform: translateY(0); }
+        .completion p { margin: 0 0 16px; }
+        .finish {
+            min-height: 48px;
+            padding: 12px 24px;
+            border: 1px solid rgb(0 0 0 / 12%);
+            border-radius: 999px;
+            background: #fff;
+            color: #222;
+            font: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 100ms var(--ease-out), background-color 160ms ease;
+        }
+        .finish:active:not(:disabled) { transform: scale(0.97); transition-duration: 160ms; }
+        .finish:focus-visible { outline: 3px solid #5487ff; outline-offset: 4px; }
+        .finish:disabled { cursor: default; }
+        @media (hover: hover) and (pointer: fine) {
+            .finish:hover:not(:disabled) { background: #eee; }
+        }
+        .completion { z-index: 5; }
+        @media (prefers-reduced-motion: reduce) {
+            .completion, .finish:active:not(:disabled) { transform: none; }
+            .completion { transition: opacity 250ms var(--ease-out); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-bar" aria-label="화면 제어">
+        <span>₩14,000 낭비함</span>
+        <div class="nav-actions">
+            <button class="nav-button close" type="button" aria-label="닫기">×</button>
+        </div>
+    </nav>
+
+    <h1 class="sr-only">작은 문자들이 모여 드러나는 글자, 꺼</h1>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <canvas id="message" tabindex="0" role="button" aria-label="화면을 문질러 글자 드러내기. 키보드에서는 Enter 또는 Space를 누르세요."></canvas>
+    <p class="wipe-hint">화면을 손으로 닦아보세요.</p>
+    <footer class="completion" inert aria-hidden="true">
+        <p>계속 시간 낭비하러 가시겠어요?</p>
+        <button class="finish" type="button">인스타그램 그만하기</button>
+    </footer>
+    <script>
+        const SETTINGS = {
+            characterSize: 8,    // 작은 문자의 크기(px)
+            columnSpacing: 6,    // 문자 가로 간격(px)
+            rowSpacing: 9,       // 문자 세로 간격(px)
+            brushRadius: 64,     // 닦는 영역의 반지름(px)
+            completionRatio: 0.7, // 글자의 70%를 닦으면 종료 버튼 표시
+            maxParticles: 16000,
+            fps: 30
+        };
+        const SYMBOLS = '.:+*xvW#%@';
+        const CELL_SIZE = SETTINGS.characterSize + 6;
+        const COLORS = ['#143e31', '#216b44', '#35965a', '#69b97c', '#b4d9b4', '#f3f4dc', '#e9cb79'];
+        const FONT = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+        const field = document.getElementById('field');
+        const canvas = document.getElementById('message');
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        let ctx, width, height, density, particles, stars, atlas;
+        let frame = 0, elapsed = 0, previous = null, lastPaint = -Infinity;
+        let completionShown = false;
+        // Normalized coverage survives viewport resizing and phone rotation.
+        const COVERAGE_SIZE = 256;
+        const coverage = new Float32Array(COVERAGE_SIZE * COVERAGE_SIZE);
+        const wipeHint = document.querySelector('.wipe-hint');
+        let activePointer = null, lastPointer = null;
+
+        function coverageAt(x, y) {
+            const column = Math.floor(clamp(x / width) * (COVERAGE_SIZE - 1));
+            const row = Math.floor(clamp(y / height) * (COVERAGE_SIZE - 1));
+            return coverage[row * COVERAGE_SIZE + column];
+        }
+
+        function stamp(x, y) {
+            const radius = SETTINGS.brushRadius;
+            const left = Math.max(0, Math.floor((x - radius) / width * COVERAGE_SIZE));
+            const right = Math.min(COVERAGE_SIZE - 1, Math.ceil((x + radius) / width * COVERAGE_SIZE));
+            const top = Math.max(0, Math.floor((y - radius) / height * COVERAGE_SIZE));
+            const bottom = Math.min(COVERAGE_SIZE - 1, Math.ceil((y + radius) / height * COVERAGE_SIZE));
+            for (let row = top; row <= bottom; row++) {
+                for (let column = left; column <= right; column++) {
+                    const distance = Math.hypot(column / (COVERAGE_SIZE - 1) * width - x,
+                        row / (COVERAGE_SIZE - 1) * height - y);
+                    const amount = 1 - smooth((distance / radius - 0.55) / 0.45);
+                    const index = row * COVERAGE_SIZE + column;
+                    coverage[index] = Math.max(coverage[index], amount);
+                }
+            }
+        }
+
+        function wipeTo(point) {
+            if (!ctx || finished) return;
+            const from = lastPointer || point;
+            const steps = Math.max(1, Math.ceil(Math.hypot(point.x - from.x, point.y - from.y) /
+                (SETTINGS.brushRadius * 0.25)));
+            for (let i = 1; i <= steps; i++) {
+                stamp(from.x + (point.x - from.x) * i / steps, from.y + (point.y - from.y) * i / steps);
+            }
+            lastPointer = point;
+            // Reduced motion has no continuous animation, but responds to each stroke.
+            if (reducedMotion.matches) draw(elapsed);
+        }
+        const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
+        const smooth = (n) => { n = clamp(n); return n * n * (3 - 2 * n); };
+        const random = (seed) => { const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+
+        function prepare(target, w, h, d = density) {
+            target.width = Math.ceil(w * d);
+            target.height = Math.ceil(h * d);
+            const context = target.getContext('2d');
+            context.setTransform(d, 0, 0, d, 0, 0);
+            return context;
+        }
+
+        function buildAtlas() {
+            const tile = document.createElement('canvas');
+            const ink = prepare(tile, SYMBOLS.length * CELL_SIZE, COLORS.length * CELL_SIZE);
+            ink.font = `${SETTINGS.characterSize}px monospace`;
+            ink.textAlign = 'center';
+            ink.textBaseline = 'middle';
+            COLORS.forEach((color, row) => {
+                ink.fillStyle = color;
+                [...SYMBOLS].forEach((glyph, column) => ink.fillText(glyph,
+                    (column + 0.5) * CELL_SIZE, (row + 0.5) * CELL_SIZE));
+            });
+            return tile;
+        }
+
+        function symbol(index, color, x, y, scale = 1) {
+            ctx.drawImage(atlas, index * CELL_SIZE * density, color * CELL_SIZE * density,
+                CELL_SIZE * density, CELL_SIZE * density,
+                x - CELL_SIZE / 2 * scale, y - CELL_SIZE / 2 * scale, CELL_SIZE * scale, CELL_SIZE * scale);
+        }
+
+        function setup() {
+            width = innerWidth;
+            height = innerHeight;
+            density = Math.min(devicePixelRatio || 1, 2);
+            ctx = prepare(canvas, width, height);
+            const base = prepare(field, width, height);
+            atlas = buildAtlas();
+
+            // Cache the dense character field instead of redrawing it every frame.
+            const tile = document.createElement('canvas');
+            const tileWidth = SETTINGS.columnSpacing * 20;
+            const tileHeight = SETTINGS.rowSpacing * 20;
+            const ink = prepare(tile, tileWidth, tileHeight);
+            ink.font = `${SETTINGS.characterSize}px monospace`;
+            ink.textBaseline = 'top';
+            for (let y = 0; y < tileHeight; y += SETTINGS.rowSpacing) {
+                for (let x = 0; x < tileWidth; x += SETTINGS.columnSpacing) {
+                    const seed = x * 17 + y * 41;
+                    ink.fillStyle = random(seed) > 0.8 ? '#20322f' : '#101f20';
+                    ink.fillText(SYMBOLS[Math.floor(random(seed + 1) * SYMBOLS.length)], x, y);
+                }
+            }
+            const pattern = base.createPattern(tile, 'repeat');
+            pattern.setTransform(new DOMMatrix().scale(1 / density));
+            base.fillStyle = pattern;
+            base.fillRect(0, 0, width, height);
+
+            // Sample the Hangul silhouette once. Only ASCII sprites are drawn on screen.
+            const mask = document.createElement('canvas');
+            const maskInk = prepare(mask, width, height, 1);
+            let size = Math.min(width, height) * 0.75;
+            maskInk.font = `900 ${size}px ${FONT}`;
+            let metrics = maskInk.measureText('꺼');
+            size *= Math.min(width * 0.7 / (metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight),
+                height * 0.58 / (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent));
+            maskInk.font = `900 ${size}px ${FONT}`;
+            metrics = maskInk.measureText('꺼');
+            const top = height / 2 - (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / 2;
+            const bottom = height - top;
+            maskInk.fillText('꺼', (width - metrics.actualBoundingBoxRight + metrics.actualBoundingBoxLeft) / 2,
+                top + metrics.actualBoundingBoxAscent);
+            const pixels = maskInk.getImageData(0, 0, width, height).data;
+            const spacingScale = Math.max(1, Math.sqrt(width * height * 0.35 /
+                (SETTINGS.maxParticles * SETTINGS.columnSpacing * SETTINGS.rowSpacing)));
+            const stepX = SETTINGS.columnSpacing * spacingScale;
+            const stepY = SETTINGS.rowSpacing * spacingScale;
+            particles = [];
+            for (let y = top; y < bottom; y += stepY) {
+                for (let x = 0; x < width; x += stepX) {
+                    if (pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] < 100) continue;
+                    const seed = Math.floor(x) * 13 + Math.floor(y) * 71;
+                    const noise = random(seed);
+                    particles.push({ x, y,
+                        phase: noise * Math.PI * 2,
+                        glyph: Math.floor(random(seed + 3) * SYMBOLS.length), shade: Math.floor(noise * 4) + 1 });
+                }
+            }
+            stars = Array.from({ length: Math.min(220, Math.floor(width * height / 5000)) }, (_, i) => ({
+                x: random(i + 500) * width, y: random(i + 900) * height,
+                phase: random(i + 700) * Math.PI * 2, speed: 2 + random(i + 800) * 5
+            }));
+            draw(elapsed);
+        }
+
+        function draw(time) {
+            ctx.clearRect(0, 0, width, height);
+            const still = reducedMotion.matches;
+            let revealedCount = 0;
+            for (const star of stars) {
+                ctx.globalAlpha = still ? 0.25 : 0.18 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.7 + star.phase));
+                symbol(3, 4, star.x, still ? star.y : (star.y + time * star.speed) % height, 1.3);
+            }
+            for (const point of particles) {
+                const revealed = coverageAt(point.x, point.y);
+                if (revealed > 0.5) revealedCount++;
+                if (revealed <= 0) continue;
+                const shimmer = still ? 0 : Math.sin(time * 1.4 + point.phase + point.y * 0.025);
+                const color = shimmer > 0.96 ? 6 : point.shade;
+                ctx.globalAlpha = revealed * (still ? 0.9 : 0.78 + shimmer * 0.16);
+                symbol(point.glyph, color, point.x, point.y);
+            }
+            ctx.globalAlpha = 1;
+            if (particles.length && revealedCount / particles.length >= SETTINGS.completionRatio && !completionShown) revealCompletion();
+        }
+
+        function tick(now) {
+            if (finished) return;
+            if (previous !== null) elapsed += (now - previous) / 1000;
+            previous = now;
+            if (now - lastPaint >= 1000 / SETTINGS.fps) {
+                draw(elapsed);
+                lastPaint = now;
+            }
+            if (!reducedMotion.matches) frame = requestAnimationFrame(tick);
+            else frame = 0;
+        }
+        function start() {
+            cancelAnimationFrame(frame);
+            previous = null;
+            if (!document.hidden && !finished) frame = requestAnimationFrame(tick);
+        }
+        canvas.addEventListener('pointerdown', (event) => {
+            if (finished || !ctx || activePointer !== null || !event.isPrimary || event.button !== 0) return;
+            activePointer = event.pointerId;
+            lastPointer = null;
+            canvas.setPointerCapture(event.pointerId);
+            canvas.classList.add('is-wiping');
+            wipeTo({ x: event.clientX, y: event.clientY });
+        });
+        canvas.addEventListener('pointermove', (event) => {
+            if (event.pointerId !== activePointer) return;
+            wipeTo({ x: event.clientX, y: event.clientY });
+        });
+        function endWipe(event) {
+            if (event.pointerId !== activePointer) return;
+            if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+            activePointer = null;
+            lastPointer = null;
+            canvas.classList.remove('is-wiping');
+        }
+        canvas.addEventListener('pointerup', endWipe);
+        canvas.addEventListener('pointercancel', endWipe);
+        canvas.addEventListener('lostpointercapture', endWipe);
+        canvas.addEventListener('keydown', (event) => {
+            if (finished || !ctx || event.repeat || !['Enter', 'Space'].includes(event.code)) return;
+            event.preventDefault();
+            coverage.fill(1);
+            draw(elapsed);
+        });
+        document.fonts.ready.then(() => { setup(); start(); });
+        let resizeFrame;
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(resizeFrame);
+            resizeFrame = requestAnimationFrame(setup);
+        });
+        document.addEventListener('visibilitychange', () => {
+            cancelAnimationFrame(frame);
+            if (!document.hidden) start();
+        });
+        reducedMotion.addEventListener('change', () => { draw(elapsed); start(); });
+
+        const completion = document.querySelector('.completion');
+        const finishButton = document.querySelector('.finish');
+        const closeButton = document.querySelector('.close');
+        let finished = false;
+
+        function revealCompletion() {
+            if (finished || completionShown) return;
+            completionShown = true;
+            wipeHint.classList.add('is-hidden');
+            completion.classList.add('is-visible');
+            completion.inert = false;
+            completion.removeAttribute('aria-hidden');
+        }
+
+        function finishExperience() {
+            finished = true;
+            wipeHint.classList.add('is-hidden');
+            canvas.setAttribute('aria-disabled', 'true');
+            if (activePointer !== null) endWipe({ pointerId: activePointer });
+            cancelAnimationFrame(frame);
+            finishButton.textContent = '종료했어요';
+            finishButton.disabled = true;
+            closeButton.disabled = true;
+        }
+        finishButton.addEventListener('click', finishExperience);
+        closeButton.addEventListener('click', finishExperience);
+        window.addEventListener('pagehide', () => cancelAnimationFrame(frame));
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted && !finished) start();
+        });
+    </script>
+</body>
+</html>

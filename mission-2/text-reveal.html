@@ -116,7 +116,7 @@
             columnSpacing: 6,    // 문자 가로 간격(px)
             rowSpacing: 9,       // 문자 세로 간격(px)
             brushRadius: 64,     // 닦는 영역의 반지름(px)
-            completionRatio: 0.7, // 글자의 70%를 닦으면 종료 버튼 표시
+            completionRatio: 1,   // 글자를 모두 닦아야 종료 버튼 표시
             maxParticles: 16000,
             fps: 30
         };
@@ -277,7 +277,7 @@
             }
             for (const point of particles) {
                 const revealed = coverageAt(point.x, point.y);
-                if (revealed > 0.5) revealedCount++;
+                if (revealed >= 0.99) revealedCount++;
                 if (revealed <= 0) continue;
                 const shimmer = still ? 0 : Math.sin(time * 1.4 + point.phase + point.y * 0.025);
                 const color = shimmer > 0.96 ? 6 : point.shade;

@@ -9,7 +9,7 @@ frameworks: []
 last_updated: "2026-12-15"
 ---
 
-# pauz Design System
+# Pauz Design System
 
 > 상태: 초안. 확정된 규칙과 값을 아래에 기록합니다.
 
@@ -32,6 +32,15 @@ last_updated: "2026-12-15"
 ### 색상
 
 출처: [Figma 선택 영역](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=818-2465). 선택 영역에서 조회된 이름과 값을 그대로 기록했습니다. `var(...)` 형식은 CSS 변수 참조입니다.
+
+#### 현재 Figma 컬렉션 확인
+
+출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=1-6), 2026-12-15 Figma 앱의 Variables 및 Text styles에서 확인.
+
+- `Color` 컬렉션: 73개 변수. `common` 2개, `gray`, `primary`, `red`, `green`, `black-alpha`, `primary-alpha` 각 10개, `white-alpha` 11개입니다.
+- 현재 컬렉션의 common·gray·primary·red·green 값은 아래 Atomic 표와 일치합니다. 예: `primary/500` = `#7933fb`, `gray/500` = `#6c6b6f`.
+- 아래 Atomic 표의 `var(...)`는 기존 문서의 CSS 참조 표기입니다. Figma 컬렉션의 실제 이름은 `primary/500`과 같은 경로입니다.
+- 뒤의 **이전 선택 영역의 토큰**은 다른 노드에서 수집한 기록입니다. 현재 컬렉션과 같은 경로라도 값이 다를 수 있으므로 서로 덮어쓰거나 혼용하지 않습니다. 해당 영역의 `secondary`와 Semantic 값은 이번 컬렉션에서 확인되지 않았습니다.
 
 #### Atomic / black-alpha
 
@@ -154,7 +163,7 @@ last_updated: "2026-12-15"
 | `var(--semantic-foreground-neutral-tertiary)` | `#37383c9c` |
 | `var(--semantic-line-neutral-primary)` | `#70737c38` |
 
-#### 선택 영역의 토큰
+#### 이전 선택 영역의 토큰
 
 | 토큰 | 값 |
 | --- | --- |
@@ -200,17 +209,129 @@ last_updated: "2026-12-15"
 
 ### 타이포그래피
 
-| 토큰 | 크기 / 굵기 / 행간 | 사용 목적 |
+출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=1-6)의 Text styles 및 `Typography` 변수 컬렉션. 단위는 크기·행간·자간 모두 px입니다.
+
+`Typography` 컬렉션의 변수 45개를 기록했습니다: font-size 11개, font-weight 3개, line-height 16개, letter-spacing 14개, font-family 1개.
+
+#### 기본 변수
+
+- `font-family/default`: `Spoqa Han Sans Neo`
+- `font-weight/regular`: `400`, `font-weight/medium`: `500`, `font-weight/bold`: `700`
+
+| 변수 | 값 |
+| --- | --- |
+| `font-size/t1` | 10 |
+| `font-size/t2` | 12 |
+| `font-size/t3` | 14 |
+| `font-size/t4` | 16 |
+| `font-size/t5` | 18 |
+| `font-size/t6` | 20 |
+| `font-size/t7` | 24 |
+| `font-size/t8` | 28 |
+| `font-size/t9` | 32 |
+| `font-size/t10` | 44 |
+| `font-size/t11` | 36 |
+
+#### 텍스트 스타일
+
+Figma에 등록된 이름을 그대로 기록했습니다. `Body/body1_m`과 `Body/body2_r`는 각각 같은 이름으로 두 크기가 등록되어 있으므로 이름과 크기를 함께 확인합니다. 기존 임시 이름 `type.heading.large`, `type.body.default`와의 대응은 정하지 않았습니다.
+
+| 스타일 | 크기 | 굵기 | 행간 |
+| --- | --- | --- | --- |
+| `Head/head1_b` | 44 | 700 | 57 |
+| `Head/head2_b` | 36 | 700 | 47 |
+| `Head/head3_b` | 32 | 700 | 42 |
+| `Title/title1_b` | 28 | 700 | 39 |
+| `Title/title2_b` | 24 | 700 | 34 |
+| `Title/title3_b` | 20 | 700 | 28 |
+| `Title/title4_b` | 18 | 700 | 25 |
+| `Title/title5_b` | 16 | 700 | 22 |
+| `Sub/sub1_m` | 24 | 500 | 34 |
+| `Sub/sub2_m` | 20 | 500 | 28 |
+| `Sub/sub3_m` | 18 | 500 | 25 |
+| `Sub/sub4_b` | 14 | 700 | 20 |
+| `Body/body1_m` | 16 | 500 | 24 |
+| `Body/body1_m` | 14 | 500 | 20 |
+| `Body/body2_r` | 16 | 400 | 24 |
+| `Body/body2_r` | 14 | 400 | 20 |
+| `Caption/caption1_m` | 12 | 500 | 16 |
+| `Caption/caption2_r` | 12 | 400 | 16 |
+| `Caption/caption1_r` | 10 | 400 | 16 |
+
+#### 행간·자간 변수
+
+다음은 컬렉션의 원본 변수 값입니다. 개별 텍스트 스타일과의 바인딩은 별도로 확인해야 합니다. `—`는 해당 이름의 변수가 확인되지 않았다는 뜻입니다.
+
+| 변수 경로의 접미사 | `line-height/…` | `letter-spacing/…` |
 | --- | --- | --- |
-| `type.heading.large` | 미정 | 페이지 제목 |
-| `type.body.default` | 미정 | 본문 |
+| `head-44` | 57 | -0.44 |
+| `head-36` | 47 | -0.36 |
+| `head-32` | 42 | -0.32 |
+| `title-28` | 39 | -0.28 |
+| `title-24` | 34 | -0.24 |
+| `title-20` | 28 | -0.2 |
+| `title-18` | 25 | -0.18 |
+| `title-16` | 22 | -0.16 |
+| `sub-18` | 25 | -0.18 |
+| `sub-14` | 20 | -0.14 |
+| `body-16` | 24 | -0.16 |
+| `body-15` | 23 | — |
+| `body-14` | 20 | -0.14 |
+| `caption-13` | 17 | — |
+| `caption-12` | 16 | 0 |
+| `display-60` | 72 | -0.6 |
 
 ### 간격과 형태
 
-| 토큰 | 값 | 사용 목적 |
+출처: [Design System](https://www.figma.com/design/rlvClfoazlW9ZJgkt0r4Zk?node-id=1-6)의 Variables, 2026-12-15 확인. 아래 이름은 각 컬렉션 안의 원본 변수명이며, 숫자 값의 단위는 px입니다. 참조 변수는 원본 경로와 해석된 값을 함께 기록했습니다.
+
+#### Radius (11개)
+
+| 변수 | 값 |
+| --- | --- |
+| `4` | 4 |
+| `8` | 8 |
+| `12` | 12 |
+| `16` | 16 |
+| `20` | 20 |
+| `24` | 24 |
+| `28` | 28 |
+| `32` | 32 |
+| `36` | 36 |
+| `40` | 40 |
+| `9999` | 9999 |
+
+#### Spacing (19개)
+
+| 변수 | 값 | 참조 변수 |
 | --- | --- | --- |
-| `spacing.1` | 미정 | 요소 간 최소 간격 |
-| `radius.medium` | 미정 | 카드 모서리 |
+| `base/2` | 2 | — |
+| `base/4` | 4 | — |
+| `base/6` | 6 | — |
+| `base/8` | 8 | — |
+| `base/10` | 10 | — |
+| `base/12` | 12 | — |
+| `base/16` | 16 | — |
+| `base/20` | 20 | — |
+| `base/24` | 24 | — |
+| `base/28` | 28 | — |
+| `base/32` | 32 | — |
+| `base/40` | 40 | — |
+| `base/48` | 48 | — |
+| `base/56` | 56 | — |
+| `base/64` | 64 | — |
+| `margin/side-margin` | 20 | `base/20` |
+| `margin/top-margin` | 24 | `base/24` |
+| `margin/bottom-margin` | 24 | `base/24` |
+| `gap/section-gap` | 32 | `base/32` |
+
+#### Stroke (3개)
+
+| 변수 | 값 |
+| --- | --- |
+| `1_2` | 1.2 |
+| `1_5` | 1.5 |
+| `1` | 1 |
 
 ## 컴포넌트
 
